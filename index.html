@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MatrixStan ✨ Calculadora de Matrices (Taylor's Version)</title>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="pastel">
+<!-- Toast notification -->
+  <div id="toast" class="toast photocard hidden">
+    <span id="toastIcon">✨</span>
+    <span id="toastMsg">Listo</span>
+  </div>
+
+  <div class="app-shell">
+    <!-- Header / Fangirl Studio Bar -->
+    <header class="photocard header-card">
+      <div class="brand-group">
+        <div class="era-gallery"><img src="assets/era-mirrorball.jpg" alt="Era Mirrorball" class="era-sticker" /><img src="assets/era-midnight.jpg" alt="Era Midnight" class="era-sticker" /></div>
+        <div>
+          <div class="brand-title-row">
+            <h1 class="brand-title">MatrixStan Studio</h1>
+            <span class="era-pill">Taylor's Version ✨</span>
+          </div>
+          <p class="brand-sub">Calcula, clasifica y escanea tus matrices con cámara o imagen, paso a paso 💿🎀</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="bias-box">
+          <span>👑</span>
+          <input id="fandomTagInput" type="text" value="Swiftie · Taylor's Version" maxlength="28" aria-label="Tu fandom o bias" class="bias-input" />
+        </div>
+
+        <div class="theme-switcher">
+          <button data-set-theme="pastel" class="theme-btn" title="Pastel Y2K">🩷 Lover</button>
+          <button data-set-theme="cyber" class="theme-btn" title="Cyber Lightstick">🌙 Midnights</button>
+          <button data-set-theme="coquette" class="theme-btn" title="Coquette Ribbon">🧣 Red / Coquette</button>
+        </div>
+
+        <button id="openScannerQuickBtn" class="btn-primary-holo holo-shimmer">
+          <i data-lucide="camera"></i>
+          <span>Escanear Matriz</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="nav-bar">
+      <div class="photocard nav-tabs">
+        <button id="tabCalc" class="nav-tab active holo-shimmer">
+          <i data-lucide="grid-3x3"></i>
+          <span>Calculadora</span>
+        </button>
+        <button id="tabScan" class="nav-tab">
+          <i data-lucide="scan-line"></i>
+          <span>Cámara / Imagen OCR</span>
+        </button>
+      </div>
+      <div class="tip-text">
+        ✨ Tip: Puedes escribir fracciones como <code class="mono tip-code">1/2</code> o decimales
+      </div>
+    </div>
+
+    <!-- VIEW 1: CALCULATOR -->
+    <main id="viewCalc">
+      <div class="calc-grid">
+        <!-- Matrix A Card -->
+        <section class="photocard matrix-card">
+          <div class="matrix-header">
+            <div class="matrix-title-wrap">
+              <span class="holo-shimmer matrix-letter">A</span>
+              <h2 class="matrix-title">Matriz A</h2>
+              <span id="dimBadgeA" class="dim-badge mono">3×3</span>
+            </div>
+            <div class="dim-controls">
+              <span>Filas:</span>
+              <button onclick="resizeMatrix('A', -1, 0)" class="btn-cute dim-btn">−</button>
+              <button onclick="resizeMatrix('A', 1, 0)" class="btn-cute dim-btn">+</button>
+              <span style="margin-left: 4px;">Cols:</span>
+              <button onclick="resizeMatrix('A', 0, -1)" class="btn-cute dim-btn">−</button>
+              <button onclick="resizeMatrix('A', 0, 1)" class="btn-cute dim-btn">+</button>
+            </div>
+          </div>
+
+          <div class="matrix-stage custom-scroll">
+            <div class="matrix-bracket">
+              <div id="gridA" class="matrix-grid-inputs"></div>
+            </div>
+          </div>
+
+          <div class="quick-actions">
+            <button onclick="fillMatrix('A', 'clear')" class="btn-cute">Limpiar</button>
+            <button onclick="fillMatrix('A', 'random')" class="btn-cute">🎲 Aleatoria</button>
+            <button onclick="fillMatrix('A', 'identity')" class="btn-cute">Identidad</button>
+            <button onclick="analyzeSingleMatrix('A')" class="btn-cute">🔍 ¿Qué tipo es?</button>
+          </div>
+
+          <div class="unary-box">
+            <p class="section-label">Operaciones con A</p>
+            <div class="ops-wrap">
+              <button onclick="runOp('det', 'A')" class="btn-cute">det(A)</button>
+              <button onclick="runOp('inv', 'A')" class="btn-cute">Inversa A⁻¹</button>
+              <button onclick="runOp('trans', 'A')" class="btn-cute">Transpuesta Aᵀ</button>
+              <button onclick="runOp('rank', 'A')" class="btn-cute">Rango</button>
+              <button onclick="runOp('rref', 'A')" class="btn-cute">Gauss-Jordan</button>
+              <button onclick="runOp('trace', 'A')" class="btn-cute">Traza</button>
+              <div class="inline-param-pill">
+                <button onclick="runOp('pow', 'A')" class="btn-cute" style="padding: 2px 6px; border: none;">Aⁿ</button>
+                <input id="powA" type="number" value="2" min="0" max="6" class="matrix-cell mini-input" />
+              </div>
+              <div class="inline-param-pill">
+                <button onclick="runOp('scalar', 'A')" class="btn-cute" style="padding: 2px 6px; border: none;">k·A</button>
+                <input id="scalarA" type="text" value="2" class="matrix-cell mini-input" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Center Binary Operations Column -->
+        <section class="photocard binary-card">
+          <span class="section-label" style="margin-bottom: 2px;">A & B</span>
+          <button onclick="swapMatrices()" class="btn-cute binary-btn" title="Intercambiar A y B">
+            <i data-lucide="arrow-left-right"></i>
+            <span>A ↔ B</span>
+          </button>
+          <button onclick="runBinaryOp('add')" class="btn-primary-holo holo-shimmer binary-btn">A + B</button>
+          <button onclick="runBinaryOp('sub')" class="btn-primary-holo holo-shimmer binary-btn">A − B</button>
+          <button onclick="runBinaryOp('mul')" class="btn-primary-holo holo-shimmer binary-btn">A × B</button>
+          <button onclick="runBinaryOp('subBA')" class="btn-cute binary-btn">B − A</button>
+          <button onclick="runBinaryOp('mulBA')" class="btn-cute binary-btn">B × A</button>
+        </section>
+
+        <!-- Matrix B Card -->
+        <section class="photocard matrix-card">
+          <div class="matrix-header">
+            <div class="matrix-title-wrap">
+              <span class="holo-shimmer matrix-letter">B</span>
+              <h2 class="matrix-title">Matriz B</h2>
+              <span id="dimBadgeB" class="dim-badge mono">3×3</span>
+            </div>
+            <div class="dim-controls">
+              <span>Filas:</span>
+              <button onclick="resizeMatrix('B', -1, 0)" class="btn-cute dim-btn">−</button>
+              <button onclick="resizeMatrix('B', 1, 0)" class="btn-cute dim-btn">+</button>
+              <span style="margin-left: 4px;">Cols:</span>
+              <button onclick="resizeMatrix('B', 0, -1)" class="btn-cute dim-btn">−</button>
+              <button onclick="resizeMatrix('B', 0, 1)" class="btn-cute dim-btn">+</button>
+            </div>
+          </div>
+
+          <div class="matrix-stage custom-scroll">
+            <div class="matrix-bracket">
+              <div id="gridB" class="matrix-grid-inputs"></div>
+            </div>
+          </div>
+
+          <div class="quick-actions">
+            <button onclick="fillMatrix('B', 'clear')" class="btn-cute">Limpiar</button>
+            <button onclick="fillMatrix('B', 'random')" class="btn-cute">🎲 Aleatoria</button>
+            <button onclick="fillMatrix('B', 'identity')" class="btn-cute">Identidad</button>
+            <button onclick="analyzeSingleMatrix('B')" class="btn-cute">🔍 ¿Qué tipo es?</button>
+          </div>
+
+          <div class="unary-box">
+            <p class="section-label">Operaciones con B</p>
+            <div class="ops-wrap">
+              <button onclick="runOp('det', 'B')" class="btn-cute">det(B)</button>
+              <button onclick="runOp('inv', 'B')" class="btn-cute">Inversa B⁻¹</button>
+              <button onclick="runOp('trans', 'B')" class="btn-cute">Transpuesta Bᵀ</button>
+              <button onclick="runOp('rank', 'B')" class="btn-cute">Rango</button>
+              <button onclick="runOp('rref', 'B')" class="btn-cute">Gauss-Jordan</button>
+              <button onclick="runOp('trace', 'B')" class="btn-cute">Traza</button>
+              <div class="inline-param-pill">
+                <button onclick="runOp('pow', 'B')" class="btn-cute" style="padding: 2px 6px; border: none;">Bⁿ</button>
+                <input id="powB" type="number" value="2" min="0" max="6" class="matrix-cell mini-input" />
+              </div>
+              <div class="inline-param-pill">
+                <button onclick="runOp('scalar', 'B')" class="btn-cute" style="padding: 2px 6px; border: none;">k·B</button>
+                <input id="scalarB" type="text" value="2" class="matrix-cell mini-input" />
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RESULT, CLASSIFICATION & STEP-BY-STEP PROCEDURE -->
+      <section id="resultSection" class="photocard result-card">
+        <div class="result-header">
+          <div class="result-title-group">
+            <span class="holo-shimmer result-icon">💿</span>
+            <div>
+              <h3 id="resultTitle" class="result-title">Resultado & Photocard de Análisis</h3>
+              <p id="fangirlBanner" class="fangirl-banner">✨ ¡Lista para tu próximo All-Kill en Álgebra Lineal!</p>
+            </div>
+          </div>
+          <div id="resultActions" class="result-actions hidden">
+            <button onclick="copyResultTo('A')" class="btn-cute">Copiar → A</button>
+            <button onclick="copyResultTo('B')" class="btn-cute">Copiar → B</button>
+            <button onclick="copyResultText()" class="btn-cute">📋 Copiar texto</button>
+          </div>
+        </div>
+
+        <div class="result-grid">
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="sub-panel">
+              <p class="section-label">Resultado</p>
+              <div id="resultDisplay" class="result-display custom-scroll">
+                Elige una operación arriba o analiza una matriz para ver el resultado aquí 💖
+              </div>
+            </div>
+
+            <div class="sub-panel">
+              <p class="section-label">🎀 ¿Qué tipo de matriz es?</p>
+              <div id="matrixTypesDisplay" class="types-wrap">
+                <span class="type-badge">Calcula o presiona "🔍 ¿Qué tipo es?"</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-panel">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+              <p class="section-label" style="margin: 0;">📝 Procedimiento paso a paso</p>
+              <span id="stepsCountBadge" class="dim-badge">0 pasos</span>
+            </div>
+            <div id="stepsDisplay" class="steps-list custom-scroll">
+              <p style="font-size: 0.8rem; color: var(--text-muted);">Aquí verás cada paso detallado (eliminación gaussiana, cofactores, producto fila × columna, etc.) ✨</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- VIEW 2: CAMERA & IMAGE OCR SCANNER -->
+    <main id="viewScan" class="hidden">
+      <section class="photocard scanner-card">
+        <div class="result-header" style="margin-bottom: 0;">
+          <div>
+            <h2 class="brand-title" style="font-size: 1.2rem;">📸 Escáner de Matrices (Cámara o Imagen)</h2>
+            <p class="brand-sub">Toma una foto, sube una imagen o prueba con nuestra matriz de ejemplo. El OCR detectará los números, su tipo y te dejará editarla ✨</p>
+          </div>
+          <button id="demoSampleBtn" class="btn-cute">✨ Probar con imagen de ejemplo</button>
+        </div>
+
+        <div class="scanner-grid">
+          <!-- Left: Camera / Upload Controls -->
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <div class="ops-wrap">
+              <button id="startCamBtn" class="btn-primary-holo holo-shimmer">
+                <i data-lucide="video"></i>
+                <span>Abrir Cámara</span>
+              </button>
+              <button id="captureCamBtn" class="btn-cute hidden">
+                <i data-lucide="aperture"></i>
+                <span>Capturar Foto</span>
+              </button>
+              <button id="stopCamBtn" class="btn-cute hidden">
+                <span>Cerrar Cámara</span>
+              </button>
+              <label class="btn-cute" style="cursor: pointer;">
+                <i data-lucide="upload"></i>
+                <span>Subir Imagen</span>
+                <input id="imageUploadInput" type="file" accept="image/*" class="hidden" />
+              </label>
+            </div>
+
+            <div id="dropZone" class="drop-zone">
+              <video id="camVideo" autoplay playsinline class="preview-media hidden"></video>
+              <canvas id="previewCanvas" class="preview-media hidden"></canvas>
+              <div id="emptyScanPlaceholder">
+                <div style="font-size: 2.2rem; margin-bottom: 6px;">📷💖</div>
+                <p style="font-size: 0.9rem; font-weight: 700;">Arrastra una foto de tu matriz aquí</p>
+                <p style="font-size: 0.76rem; color: var(--text-muted); margin-top: 4px;">Tip: Funciona mejor con buena luz, fondo liso y números separados por espacios.</p>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;">
+              <label style="display: flex; align-items: center; gap: 6px; font-size: 0.76rem; font-weight: 700;">
+                <input id="highContrastToggle" type="checkbox" checked />
+                <span>Mejorar contraste automáticamente (ideal para cuaderno)</span>
+              </label>
+              <button id="runOcrBtn" disabled class="btn-primary-holo holo-shimmer">🔍 Reconocer Matriz (OCR)</button>
+            </div>
+
+            <div id="ocrStatusBox" class="hidden" style="background: var(--accent-soft); padding: 12px; border-radius: 14px; font-size: 0.78rem; font-weight: 700;">
+              <div style="display: flex; justify-content: space-between;">
+                <span id="ocrStatusText">Procesando imagen...</span>
+                <span id="ocrPercent">0%</span>
+              </div>
+              <div class="progress-track">
+                <div id="ocrProgressBar" class="holo-shimmer progress-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Recognized Matrix Editor & Instant Classification -->
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="sub-panel">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                <p class="section-label" style="margin: 0;">Matriz Reconocida (Editable)</p>
+                <span id="ocrDimBadge" class="dim-badge mono">—</span>
+              </div>
+
+              <div class="matrix-stage custom-scroll" style="min-height: 120px;">
+                <div id="ocrMatrixContainer" style="font-size: 0.8rem; color: var(--text-muted);">
+                  Escanea o sube una imagen para ver la matriz aquí ✨
+                </div>
+              </div>
+
+              <div style="margin-top: 10px;">
+                <label class="section-label" style="display: block; text-transform: none; letter-spacing: 0;">Texto detectado (puedes editarlo si algún número falló):</label>
+                <textarea id="ocrRawText" rows="3" placeholder="Ejemplo:&#10;1 2 3&#10;0 4 5&#10;0 0 6" class="matrix-cell ocr-textarea"></textarea>
+                <div class="quick-actions">
+                  <button id="reparseOcrBtn" class="btn-cute">↻ Actualizar cuadrícula</button>
+                  <button id="sendToABtn" class="btn-primary-holo holo-shimmer">Enviar a Matriz A →</button>
+                  <button id="sendToBBtn" class="btn-cute">Enviar a Matriz B →</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="sub-panel">
+              <p class="section-label">🎀 Tipo detectado & Cálculo rápido</p>
+              <div id="ocrTypesDisplay" class="types-wrap" style="margin-bottom: 10px;">
+                <span class="type-badge">Sin analizar aún</span>
+              </div>
+              <div class="ops-wrap">
+                <button onclick="quickSolveScanned('det')" class="btn-cute">Calcular det()</button>
+                <button onclick="quickSolveScanned('inv')" class="btn-cute">Calcular Inversa</button>
+                <button onclick="quickSolveScanned('rref')" class="btn-cute">Gauss-Jordan</button>
+                <button onclick="quickSolveScanned('trans')" class="btn-cute">Transpuesta</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
